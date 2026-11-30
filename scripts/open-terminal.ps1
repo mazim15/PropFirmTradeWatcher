@@ -1,5 +1,10 @@
 # Start the one terminal at -Path (chosen by the watcher from its own inventory, never by the server)
-# and wait until its log shows -Login logged in. Never starts an exe that is already running.
+# and wait until -Login is logged in. Never starts an exe that is already running.
+#
+# MT5 writes its journal to disk about a minute late, so the journal alone made every open take ~70s.
+# Logged in also shows as bases\<server>\symbols\selected-<login>.dat written after the start: MT5
+# saves the Market Watch list within a second of authorizing (seen on Ahmed PC, 2026-11-30). The
+# journal is still read, for a refused login.
 #
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File open-terminal.ps1
 #          -Path <exe> -Login <digits> -OutFile <path> [-DryRun]
@@ -33,6 +38,12 @@ function Login-Outcome($lines, $login) {
   $out
 }
 
+# True when this login's Market Watch list was saved after $since: it is written right after authorizing.
+function Symbols-Since($dataDir, $login, $since) {
+  @(Get-ChildItem (Join-Path $dataDir "bases\*\symbols\selected-$login.dat") -ErrorAction SilentlyContinue |
+    Where-Object { $_.LastWriteTime -gt $since }).Count -gt 0
+}
+
 function Data-Folder($installDir) {
   foreach ($d in @(Get-ChildItem (Join-Path $env:APPDATA 'MetaQuotes\Terminal') -Directory -ErrorAction SilentlyContinue)) {
     $o = Join-Path $d.FullName 'origin.txt'
@@ -63,12 +74,14 @@ try {
   if ($Login -notmatch '^\d+$') { throw 'bad -Login' }
   if ($Path -notmatch '\\terminal(64)?\.exe$' -or !(Test-Path -LiteralPath $Path)) { throw 'terminal not found' }
   $installDir = Split-Path $Path -Parent
-  $logDir = Join-Path (Data-Folder $installDir) 'logs'
+  $dataDir = Data-Folder $installDir
+  $logDir = Join-Path $dataDir 'logs'
 
   $step = 'start'
   $already = @(Get-Process terminal, terminal64 -ErrorAction SilentlyContinue | Where-Object { $_.Path -ieq $Path }).Count -gt 0
   if ($already -or $DryRun) { $res.ok = $true; if ($DryRun) { $res.step = "would start $Path" }; return }
   $before = Log-Lengths $logDir
+  $startedAt = Get-Date
   Start-Process -FilePath $Path -WorkingDirectory $installDir
 
   $step = 'login'
@@ -77,6 +90,7 @@ try {
   do {
     Start-Sleep -Seconds 2
     $outcome = Login-Outcome (New-Lines $logDir $before) $Login
+    if (!$outcome -and (Symbols-Since $dataDir $Login $startedAt)) { $outcome = 'ok' }
   } while ($outcome -ne 'ok' -and $outcome -notmatch '(?i)^failed:.*invalid (account|password)' -and (Get-Date) -lt $deadline)
   if ($outcome -eq 'ok') { $res.ok = $true }
   elseif ($outcome) { throw ($outcome -replace '^failed: ', '') }
