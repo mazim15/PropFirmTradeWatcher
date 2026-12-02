@@ -3,36 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PropFirm Trade Watcher</title>
+<title>Trade Watcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-  /* Blue-biased neutrals rather than pure zinc: this is an instrument panel
-     for a trading desk, and the accent is a signal cyan reserved for brand
-     and active state. Semantic green/amber/red are separate from it, so
-     "healthy" never competes with "selected". */
+  /* Graphite, not near-black: this sits open beside MT5 all day. Bullion is
+     the brand and "selected" colour only (the desk trades XAUUSD); feeding /
+     late / stopped have their own colours, each a different lightness so
+     they read apart without hue. Fonts fall back to Segoe UI offline. */
   :root {
-    --bg: #0B0E14;
-    --surface: #141A25;
-    --surface-2: #1A2230;
-    --surface-3: #232C3D;
-    --border: #242E40;
-    --border-strong: #33405A;
-    --text: #E8ECF3;
-    --text-muted: #AEBBD0;
-    --text-subtle: #7D8CA4;
-    --accent: #4CC9E8;
-    --accent-hover: #6FD6EF;
-    --accent-soft: rgba(76, 201, 232, 0.13);
-    --success: #3ECF8E;
-    --success-soft: rgba(62, 207, 142, 0.13);
-    --warning: #E0A13B;
-    --warning-soft: rgba(224, 161, 59, 0.14);
-    --danger: #F0616D;
-    --danger-soft: rgba(240, 97, 109, 0.13);
-    --violet: #A78BFA;
-    --violet-soft: rgba(167, 139, 250, 0.15);
-    --radius: 8px;
-    --radius-lg: 10px;
-    --mono: "Cascadia Mono", "Consolas", ui-monospace, "SF Mono", Menlo, monospace;
+    --bg: #24262B;
+    --surface: #2D3036;
+    --surface-2: #363A41;
+    --rule: #34373D;
+    --border: #3A3E46;
+    --border-strong: #474B54;
+    --text: #ECEAE4;
+    --text-muted: #A9ACB3;
+    --text-subtle: #8C9098;
+    --gold: #D4AF5A;
+    --gold-hover: #E0BE70;
+    --ink: #1E1F22;
+    --success: #7CC59A;
+    --warning: #E5A54B;
+    --danger: #F07A6E;
+    --prop: #8EB4E3;
+    --broker: #C3A6E0;
+    --radius: 6px;
+    --sans: "Barlow", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    --cond: "Barlow Semi Condensed", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -41,511 +41,322 @@
     height: 100%;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto, sans-serif;
-    font-size: 13px;
-    line-height: 1.5;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
-
   body { display: flex; flex-direction: column; min-height: 100vh; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
   /* ── Top bar ── */
   .topbar {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 11px 18px;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px;
+    padding: 12px 24px;
     border-bottom: 1px solid var(--border);
-    background: var(--bg);
   }
-  .topbar .brand {
-    display: flex; align-items: center; gap: 9px;
-    font-weight: 600; font-size: 13px; letter-spacing: -0.01em;
-  }
-  .topbar .brand-dot {
-    width: 12px; height: 12px; border-radius: 3px;
-    background: linear-gradient(140deg, var(--accent), #2A7FA8);
-  }
-  .topbar .machine {
-    font-family: var(--mono); font-size: 11.5px; color: var(--text-subtle);
-    border-left: 1px solid var(--border); padding-left: 10px; margin-left: 2px;
-  }
-  .status-pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 5px 11px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-  .status-dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--text-subtle);
-    transition: background 0.2s, box-shadow 0.2s;
-  }
-  .status-pill.running .status-dot {
-    background: var(--success);
-    box-shadow: 0 0 0 3px var(--success-soft);
-    animation: pulse 2s ease-in-out infinite;
-  }
-  .status-pill.running { color: var(--text); }
-  @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 0 3px var(--success-soft); }
-    50% { box-shadow: 0 0 0 6px transparent; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .status-pill.running .status-dot { animation: none; }
-  }
+  .brand { display: flex; align-items: center; gap: 11px; flex: 1 1 auto; }
+  .brand .name { font-family: var(--cond); font-size: 18px; font-weight: 600; letter-spacing: 0.01em; }
+  .brand .machine { color: var(--text-muted); font-size: 14px; }
+  .run { display: flex; align-items: center; gap: 10px; }
+  .status-pill { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-subtle); margin-right: 4px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-subtle); }
+  .status-pill.running { color: var(--success); }
+  .status-pill.running .status-dot { background: var(--success); }
 
-  /* ── Update banner ── */
-  #updateBanner {
-    display: none;
-    padding: 9px 18px;
-    background: var(--accent-soft);
-    border-bottom: 1px solid var(--accent);
-    font-size: 12px;
-  }
-  #updateBanner strong { color: var(--accent); }
-
-  /* ── Global status strip ── */
-  .strip {
-    display: flex; align-items: center; flex-wrap: wrap;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 9px 18px;
-  }
-  .strip .cell {
-    display: flex; flex-direction: column; gap: 1px;
-    padding-right: 18px; margin-right: 18px;
+  /* ── Shell: rail + content ── */
+  .shell { display: flex; flex: 1 1 auto; min-height: 0; }
+  .rail {
+    flex: 0 0 196px;
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 18px 14px;
     border-right: 1px solid var(--border);
   }
-  .strip .cell:last-of-type { border-right: none; }
-  .strip .k {
-    font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--text-subtle);
-  }
-  .strip .v {
-    font-family: var(--mono); font-size: 14px; font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .strip .v.ok { color: var(--success); }
-  .strip .v.bad { color: var(--danger); }
-  .strip .v.wrn { color: var(--warning); }
-  .strip .grow { margin-left: auto; display: flex; gap: 7px; align-items: center; }
-
-  /* ── Tabs ── */
-  .tabs {
-    display: flex; gap: 2px;
-    padding: 0 14px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg);
-  }
   .tab {
-    padding: 10px 13px;
-    background: transparent; border: none;
-    color: var(--text-subtle);
-    font-size: 12.5px; font-weight: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 38px; padding: 0 12px;
+    background: transparent; border: none; border-radius: var(--radius);
+    color: var(--text-muted); font: inherit; font-size: 15px; text-align: left;
     cursor: pointer;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    transition: color 0.15s;
-    font-family: inherit;
   }
-  .tab:hover { color: var(--text); }
-  .tab.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
-  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .tab:hover { color: var(--text); background: var(--surface); }
+  .tab.active { color: var(--text); background: var(--surface); box-shadow: inset 3px 0 0 var(--gold); }
   .tab .pip {
-    display: none; margin-left: 6px;
-    background: var(--danger); color: #0B0E14;
-    font-family: var(--mono); font-size: 9.5px; font-weight: 700;
-    border-radius: 999px; padding: 0 5px; vertical-align: 1px;
+    display: none; min-width: 22px; height: 22px; padding: 0 6px;
+    border-radius: 11px; background: var(--danger); color: var(--ink);
+    font-size: 13px; font-weight: 600; align-items: center; justify-content: center;
   }
-  .tab .pip.show { display: inline-block; }
+  .tab .pip.show { display: inline-flex; }
+  .rail-foot { margin-top: auto; padding: 20px 12px 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-subtle); }
+  #updateBanner { display: none; color: var(--gold); }
 
-  main { flex: 1; padding: 14px 18px 18px; overflow-y: auto; }
-  .panel { display: none; flex-direction: column; gap: 13px; }
+  main { flex: 1 1 auto; min-width: 0; padding: 30px 36px 40px; overflow-y: auto; }
+  .panel { display: none; flex-direction: column; gap: 16px; max-width: 1060px; }
   .panel.active { display: flex; }
 
-  /* ── Cards ── */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 15px 16px;
-  }
-  .card h3 {
-    font-size: 11px; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--text-subtle);
-    margin-bottom: 11px;
-  }
+  .verdict h1 { font-family: var(--cond); font-size: 40px; line-height: 1.05; font-weight: 600; letter-spacing: -0.01em; }
+  .verdict p { margin-top: 8px; max-width: 64ch; font-size: 15px; color: var(--text-muted); }
+  .page-title { font-family: var(--cond); font-size: 30px; font-weight: 600; line-height: 1.1; }
+  .page-lede { color: var(--text-muted); font-size: 14px; max-width: 64ch; margin-top: -8px; }
 
-  .hd {
-    display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
-    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--text-subtle); font-weight: 600;
-  }
-  .hd s {
-    text-decoration: none; font-weight: 400; letter-spacing: 0;
-    text-transform: none; font-size: 11.5px;
-    font-family: var(--mono);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
+  /* ── Cards (Health, Symbols, Logs, Settings) ── */
+  .card { border-top: 1px solid var(--border-strong); padding-top: 16px; }
+  .card h3 { font-family: var(--cond); font-size: 19px; font-weight: 600; margin-bottom: 10px; }
+  .hd { font-family: var(--cond); font-size: 20px; font-weight: 600; margin-top: 14px; }
 
   /* ── Buttons ── */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 7px 12px;
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    font-size: 12px; font-weight: 500;
-    font-family: inherit;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    min-height: 36px; padding: 0 14px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: var(--radius);
+    font: inherit; font-size: 14px; font-weight: 500;
+    cursor: pointer; white-space: nowrap;
   }
-  .btn:hover:not(:disabled) { background: var(--surface-3); }
-  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .btn:hover:not(:disabled) { background: var(--surface-2); }
   .btn:disabled { opacity: 0.4; cursor: default; }
-  .btn.primary { background: var(--accent-soft); border-color: rgba(76,201,232,0.45); color: var(--accent); }
-  .btn.success { background: var(--success-soft); border-color: rgba(62,207,142,0.4); color: var(--success); }
-  .btn.danger  { background: var(--danger-soft);  border-color: rgba(240,97,109,0.4); color: var(--danger); }
-  .btn.ghost   { background: transparent; border-color: var(--border); color: var(--text-muted); }
-  .btn.sm { padding: 3px 9px; font-size: 11px; border-radius: 6px; }
-  .btn svg { width: 13px; height: 13px; }
+  .btn.primary, .btn.success { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .btn.primary:hover:not(:disabled), .btn.success:hover:not(:disabled) { background: var(--gold-hover); }
+  .btn.danger { color: var(--text); }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--text-muted); padding: 0 10px; }
+  .btn.ghost:hover:not(:disabled) { color: var(--text); background: var(--surface); }
+  .btn.sm { min-height: 32px; font-size: 13px; padding: 0 12px; }
+  .btn[hidden] { display: none; }
 
-  /* ── Account groups (Live) ── */
-  .grp {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--surface);
-  }
-  .grp .ghead {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    padding: 8px 12px;
-    background: rgba(255,255,255,0.018);
-    border-bottom: 1px solid var(--border);
-  }
-  .grp .ghead .gname { font-weight: 600; font-size: 12.5px; }
-  .grp .ghead .gpath {
-    font-family: var(--mono); font-size: 10.5px; color: var(--text-subtle);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;
-  }
-
-  .acct {
+  /* ── Live ── */
+  .cols, .acct {
     display: grid;
-    grid-template-columns: 4px minmax(150px, 190px) 74px minmax(0, 1fr) repeat(3, 84px) 66px;
-    align-items: center;
-    gap: 10px;
-    padding-right: 12px;
-    min-height: 46px;
-    border-top: 1px solid var(--border);
+    grid-template-columns: minmax(200px, 1.3fr) minmax(180px, 1.5fr) repeat(3, 88px) 104px;
+    column-gap: 18px; align-items: center;
   }
-  .acct:first-of-type { border-top: none; }
-  .acct .lamp { align-self: stretch; background: var(--text-subtle); }
-  .acct.live .lamp      { background: var(--success); }
-  .acct.stale .lamp     { background: var(--warning); }
-  .acct.down .lamp,
-  .acct.unmatched .lamp { background: var(--danger); }
-  .acct.stale     { background: rgba(224,161,59,0.045); }
-  .acct.down,
-  .acct.unmatched { background: rgba(240,97,109,0.05); }
-
-  .acct .who { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding-left: 10px; }
-  .acct .who .n {
-    font-weight: 600; font-size: 12.5px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  .cols { margin-top: 18px; padding-bottom: 6px; font-size: 13px; color: var(--text-subtle); }
+  .grp .ghead {
+    display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px;
+    padding: 16px 0 8px; border-top: 1px solid var(--border-strong);
   }
-  .acct .who .n.unlinked { color: var(--text-subtle); font-style: italic; font-weight: 500; }
-  .acct .who .num { font-family: var(--mono); font-size: 10.5px; color: var(--text-subtle); }
-
-  .tag {
-    justify-self: start;
-    font-family: var(--mono); font-size: 9.5px; font-weight: 700;
-    letter-spacing: 0.06em; text-transform: uppercase;
-    border-radius: 4px; padding: 2px 6px;
-    background: var(--surface-3); color: var(--text-subtle);
-  }
-  .tag.prop   { background: var(--accent-soft); color: var(--accent); }
-  .tag.broker { background: var(--violet-soft); color: var(--violet); }
-
-  .acct .state { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .acct .state .word {
-    font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em;
-    text-transform: uppercase; flex-shrink: 0;
-  }
-  .acct.live .word      { color: var(--success); }
-  .acct.stale .word     { color: var(--warning); }
-  .acct.down .word,
-  .acct.unmatched .word { color: var(--danger); }
-  .acct.waiting .word   { color: var(--text-subtle); }
-  .acct .state .why {
-    font-size: 11.5px; color: var(--text-muted);
+  .ghead .gname { font-family: var(--cond); font-size: 18px; font-weight: 600; }
+  .ghead .gcount { font-size: 14px; color: var(--text-muted); }
+  .ghead .gpath {
+    flex: 1 1 200px; min-width: 0;
+    font-family: var(--mono); font-size: 12px; color: var(--text-subtle);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+  .acct { padding: 12px 0; border-top: 1px solid var(--rule); }
+  .acct.stale { background: rgba(229,165,75,0.05); }
+  .acct.down, .acct.unmatched { background: rgba(240,122,110,0.06); }
 
-  .feed { display: flex; flex-direction: column; gap: 2px; text-align: right; }
-  .feed .fk {
-    font-size: 8.5px; letter-spacing: 0.07em; text-transform: uppercase;
-    color: var(--text-subtle);
-  }
-  .feed .fv {
-    font-family: var(--mono); font-size: 11.5px;
-    font-variant-numeric: tabular-nums; color: var(--text-muted);
-  }
-  .feed .fv.ok   { color: var(--success); }
+  .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .who .lamp { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--text-subtle); }
+  .acct.live .lamp { background: var(--success); }
+  .acct.stale .lamp { background: var(--warning); }
+  .acct.down .lamp, .acct.unmatched .lamp { background: var(--danger); }
+  .who .id { display: flex; flex-direction: column; min-width: 0; }
+  .who .line { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .who .n { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who .n.unlinked { color: var(--text-muted); font-style: italic; font-weight: 500; }
+  .who .num { font-size: 13px; color: var(--text-subtle); font-variant-numeric: tabular-nums; }
+  .tag { font-size: 12px; font-weight: 500; color: var(--text-subtle); }
+  .tag.prop { color: var(--prop); }
+  .tag.broker { color: var(--broker); }
+
+  .state { min-width: 0; }
+  .state .word { font-size: 14px; font-weight: 600; color: var(--text-subtle); }
+  .acct.live .word { color: var(--success); }
+  .acct.stale .word { color: var(--warning); }
+  .acct.down .word, .acct.unmatched .word { color: var(--danger); }
+  .state .why { font-size: 13px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .feed { display: flex; flex-direction: column; gap: 6px; }
+  .feed .fv { font-family: var(--cond); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .feed .fv.ok { color: var(--text); }
   .feed .fv.warn { color: var(--warning); }
-  .feed .fv.bad  { color: var(--danger); }
-  .feed .fv.none { color: var(--text-subtle); opacity: 0.55; }
+  .feed .fv.bad { color: var(--danger); }
+  .feed .fv.none { color: var(--text-subtle); }
+  .fuse { display: block; height: 3px; border-radius: 2px; background: var(--border); overflow: hidden; }
+  .fuse i { display: block; height: 100%; background: var(--success); }
   .acct .go { justify-self: end; }
+  .foot-note { font-size: 13px; color: var(--text-subtle); max-width: 70ch; margin-top: 6px; }
 
-  /* ── Attention cards ── */
+  /* ── Needs you ── */
   .att {
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--warning);
-    border-radius: 7px;
-    background: var(--surface);
-    padding: 11px 13px;
-    display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 20px;
+    padding: 18px 0; border-top: 1px solid var(--rule);
   }
-  .att.severe { border-left-color: var(--danger); }
-  .att.done { border-left-color: var(--border-strong); opacity: 0.66; }
-  .att .txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-  .att .t { font-size: 12.5px; font-weight: 600; }
-  .att .d { font-size: 11.5px; color: var(--text-muted); word-break: break-word; }
-  .att .acts { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+  .att.warn, .att.severe { color: var(--text); } /* .warn is also a global colour utility */
+  .att .sev { flex: 0 0 96px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--warning); padding-top: 1px; }
+  .att .sev::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+  .att.severe .sev { color: var(--danger); }
+  .att.done { padding: 10px 0; color: var(--text-muted); }
+  .att.done .sev { color: var(--text-subtle); font-weight: 500; }
+  .att .txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 300px; }
+  .att .t { font-size: 15px; font-weight: 600; }
+  .att.done .t { font-weight: 400; }
+  .att .d { font-size: 14px; color: var(--text-muted); word-break: break-word; max-width: 70ch; }
+  .att .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .att .num { font-size: 13px; color: var(--text-subtle); }
 
-  /* ── Tables (Health, Symbols) ── */
+  /* ── Tables ── */
   .tbl-wrap { overflow-x: auto; }
-  table.tbl { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 620px; }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
   table.tbl th {
-    text-align: left;
-    font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--text-subtle); font-weight: 600;
-    padding: 0 10px 7px 0; border-bottom: 1px solid var(--border);
-    white-space: nowrap;
+    text-align: left; font-size: 13px; font-weight: 400; color: var(--text-subtle);
+    padding: 0 12px 8px 0; white-space: nowrap;
   }
   table.tbl td {
-    padding: 8px 10px 8px 0; border-bottom: 1px solid var(--border);
-    font-family: var(--mono); font-variant-numeric: tabular-nums;
-    color: var(--text-muted); white-space: nowrap;
+    padding: 9px 12px 9px 0; border-top: 1px solid var(--rule);
+    font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap;
   }
-  table.tbl td.path { color: var(--text); }
-  table.tbl tr.dead td { background: rgba(240,97,109,0.06); }
+  table.tbl td.path { color: var(--text); font-family: var(--mono); font-size: 13px; }
+  table.tbl tr.dead td { background: rgba(240,122,110,0.06); }
   table.tbl td:last-child, table.tbl th:last-child { text-align: right; padding-right: 0; }
   .ok { color: var(--success); }
   .bad { color: var(--danger); }
   .warn { color: var(--warning); }
-
   .spark { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 14px; }
   .spark i { width: 3px; background: var(--border-strong); border-radius: 1px; min-height: 1px; }
   .spark.hot i { background: var(--warning); }
 
   /* ── Forms ── */
-  .section-stack { display: flex; flex-direction: column; gap: 14px; }
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
-  .field input[type="text"], .field input[type="url"], .field input[type="password"], .field select {
-    background: var(--bg);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    color: var(--text);
-    padding: 8px 10px;
-    font-size: 12.5px;
-    font-family: inherit;
-    width: 100%;
+  .section-stack { display: flex; flex-direction: column; gap: 16px; }
+  .field { display: flex; flex-direction: column; gap: 6px; max-width: 640px; }
+  .field label { font-size: 14px; font-weight: 500; }
+  .field input[type="text"], .field input[type="url"], .field input[type="password"], .field select, .log-filter {
+    background: var(--ink); border: 1px solid var(--border-strong); border-radius: var(--radius);
+    color: var(--text); min-height: 36px; padding: 0 10px; font: inherit; font-size: 14px; width: 100%;
   }
-  .field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
-  .field .hint { font-size: 11px; color: var(--text-subtle); }
-  .field .hint code {
-    font-family: var(--mono);
-    background: var(--surface-2); border-radius: 3px; padding: 0 4px;
-  }
+  .field input:focus, .field select:focus, .log-filter:focus { outline: 2px solid var(--gold); outline-offset: -1px; border-color: var(--gold); }
+  .field .hint { font-size: 13px; color: var(--text-subtle); }
+  .field .hint code { font-family: var(--mono); font-size: 12px; background: var(--surface); border-radius: 3px; padding: 0 4px; }
   .field-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .field-row input { flex: 1; min-width: 180px; }
-  .check-row { display: flex; align-items: center; gap: 9px; }
-  .check-row input { width: 15px; height: 15px; accent-color: var(--accent); }
-  .check-row label { font-size: 12.5px; color: var(--text-muted); }
+  .check-row { display: flex; align-items: center; gap: 10px; }
+  .check-row input { width: 16px; height: 16px; accent-color: var(--gold); }
+  .check-row label { font-size: 14px; color: var(--text-muted); }
 
-  .folder-list { display: flex; flex-direction: column; gap: 6px; }
-  .folder-row {
-    display: flex; align-items: center; gap: 10px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 7px 10px;
-  }
-  .folder-row span {
-    flex: 1; min-width: 0;
-    font-family: var(--mono); font-size: 11px; color: var(--text-muted);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .folder-row .remove {
-    background: transparent; border: none; color: var(--text-subtle);
-    font-size: 11px; cursor: pointer; font-family: inherit;
-  }
+  .folder-list { display: flex; flex-direction: column; }
+  .folder-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--rule); }
+  .folder-row span { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .folder-row .remove { background: transparent; border: none; color: var(--text-subtle); font: inherit; font-size: 13px; cursor: pointer; }
   .folder-row .remove:hover { color: var(--danger); }
 
-  .api-status { display: none; font-size: 11.5px; }
+  .api-status { display: none; font-size: 13px; }
   .api-status.show { display: block; }
   .api-status .name { color: var(--success); }
-  .api-status .id { color: var(--text-subtle); font-family: var(--mono); font-size: 11px; }
+  .api-status .id { color: var(--text-subtle); font-family: var(--mono); font-size: 12px; }
 
-  .empty-state {
-    text-align: center; padding: 22px 12px;
-    color: var(--text-subtle); font-size: 12px;
-  }
+  .empty-state { padding: 18px 0; color: var(--text-muted); font-size: 14px; }
 
   /* ── Symbol map ── */
-  .symbol-map-list { display: flex; flex-direction: column; gap: 6px; }
-  .symbol-row {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 6px; padding: 7px 10px;
-  }
-  .symbol-row .canonical { font-family: var(--mono); font-weight: 600; font-size: 12px; min-width: 88px; }
+  .symbol-map-list { display: flex; flex-direction: column; }
+  .symbol-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--rule); }
+  .symbol-row .canonical { font-weight: 600; min-width: 88px; }
   .symbol-row .arrow { color: var(--text-subtle); }
-  .symbol-row .variants { display: flex; gap: 5px; flex-wrap: wrap; }
-  .variant-chip {
-    font-family: var(--mono); font-size: 10.5px;
-    background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 4px; padding: 1px 6px; color: var(--text-muted);
-  }
+  .symbol-row .variants { display: flex; gap: 6px; flex-wrap: wrap; }
+  .variant-chip { font-family: var(--mono); font-size: 12px; background: var(--surface); border-radius: 4px; padding: 1px 6px; color: var(--text-muted); }
 
   /* ── Logs ── */
-  .log-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; flex-wrap: wrap; }
+  .log-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .log-toolbar .spacer { flex: 1; }
-  .log-filter {
-    background: var(--bg); border: 1px solid var(--border-strong);
-    border-radius: 6px; color: var(--text); padding: 5px 8px;
-    font-size: 11.5px; font-family: inherit;
-  }
+  .log-filter { width: auto; }
   .log-container {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 9px;
-    max-height: 460px;
-    overflow-y: auto;
-    font-family: var(--mono);
-    font-size: 11px;
-    line-height: 1.65;
+    background: var(--ink); border-radius: var(--radius); padding: 10px 12px;
+    max-height: 520px; overflow-y: auto;
+    font-family: var(--mono); font-size: 12px; line-height: 1.65;
   }
-  .log-line { display: flex; gap: 9px; padding: 1px 0; }
+  .log-line { display: flex; gap: 10px; }
   .log-time { color: var(--text-subtle); flex-shrink: 0; }
-  .log-level { flex-shrink: 0; width: 42px; text-transform: uppercase; font-size: 9.5px; padding-top: 1px; }
+  .log-level { flex-shrink: 0; width: 44px; }
   .log-line.debug .log-level { color: var(--text-subtle); }
-  .log-line.info  .log-level { color: var(--accent); }
-  .log-line.warn  .log-level { color: var(--warning); }
+  .log-line.info .log-level { color: var(--prop); }
+  .log-line.warn .log-level { color: var(--warning); }
   .log-line.error .log-level { color: var(--danger); }
   .log-msg { color: var(--text-muted); word-break: break-word; }
-
-  .info-row { display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--text-subtle); }
-  .info-pair { display: flex; gap: 6px; }
-  .info-key { opacity: 0.65; }
 
   /* ── Toasts ── */
   .toasts { position: fixed; bottom: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 100; }
   .toast {
-    background: var(--surface-2);
-    border: 1px solid var(--border-strong);
-    border-left: 3px solid var(--accent);
-    border-radius: var(--radius);
-    padding: 9px 13px;
-    font-size: 12px;
-    max-width: 340px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius);
+    padding: 10px 14px; font-size: 14px; max-width: 360px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
   }
-  .toast.success { border-left-color: var(--success); }
-  .toast.error { border-left-color: var(--danger); }
+  .toast::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--gold); }
+  .toast.success::before { background: var(--success); }
+  .toast.error::before { background: var(--danger); }
 
-  @media (max-width: 860px) {
-    .acct {
-      grid-template-columns: 4px 1fr 66px;
-      grid-auto-rows: min-content;
-      padding: 8px 12px 10px 0;
-      row-gap: 6px;
-    }
-    .acct .lamp { grid-row: 1 / span 3; }
-    .acct .state { grid-column: 2 / span 2; }
-    .feed { grid-column: auto; text-align: left; }
-    .acct .feed:nth-of-type(1) { grid-column: 2; }
+  @media (max-width: 980px) {
+    .cols { display: none; }
+    .acct { grid-template-columns: repeat(3, 88px) 1fr; row-gap: 8px; }
+    .acct .who, .acct .state { grid-column: 1 / -1; }
+  }
+  @media (max-width: 720px) {
+    .shell { flex-direction: column; }
+    .rail { flex: none; flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid var(--border); padding: 8px 14px; }
+    .rail-foot { display: none; }
+    main { padding: 22px 18px 32px; }
   }
 </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
-      PropFirm Trade Watcher
-      <span class="machine" id="machineLabel">—</span>
+      <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M5.5 2h11l4 12h-19z" fill="none" stroke="#D4AF5A" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span class="name">Trade Watcher</span>
+      <span class="machine" id="machineLabel"></span>
     </div>
-    <span id="statusPill" class="status-pill stopped">
-      <span id="statusIndicator" class="status-dot"></span>
-      <span id="statusText">Stopped</span>
-    </span>
+    <div class="run">
+      <span id="statusPill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="statusText">Stopped</span>
+      </span>
+      <button id="refreshBtn" class="btn ghost" title="Refresh now">Refresh</button>
+      <button id="startBtn" class="btn primary">Start</button>
+      <button id="stopBtn" class="btn" hidden>Stop</button>
+    </div>
   </header>
 
-  <div id="updateBanner">
-    <strong>Update available</strong> — version <span id="updateVersion"></span> downloaded. It will install on next quit.
-  </div>
-
-  <div class="strip">
-    <div class="cell">
-      <span class="k">Watcher</span>
-      <span class="v" id="stripWatcher">Stopped</span>
-    </div>
-    <div class="cell">
-      <span class="k">Accounts feeding</span>
-      <span class="v" id="stripFeeding">0 / 0</span>
-    </div>
-    <div class="cell">
-      <span class="k">Queue</span>
-      <span class="v" id="stripQueue">0</span>
-    </div>
-    <div class="cell">
-      <span class="k">Errors</span>
-      <span class="v" id="stripErrors">0</span>
-    </div>
-    <div class="grow">
-      <button id="startBtn" class="btn success">Start</button>
-      <button id="stopBtn" class="btn danger" disabled>Stop</button>
-      <button id="refreshBtn" class="btn ghost" title="Refresh now">Refresh</button>
-    </div>
-  </div>
-
-  <nav class="tabs">
-    <button class="tab active" data-tab="live">Live</button>
-    <button class="tab" data-tab="attention">Attention <span class="pip" id="attentionPip">0</span></button>
-    <button class="tab" data-tab="health">Health</button>
-    <button class="tab" data-tab="symbols">Symbols</button>
-    <button class="tab" data-tab="logs">Logs</button>
-    <button class="tab" data-tab="settings">Settings</button>
-  </nav>
+  <div class="shell">
+    <nav class="rail" aria-label="Sections">
+      <button class="tab active" data-tab="live">Live</button>
+      <button class="tab" data-tab="attention">Needs you <span class="pip" id="attentionPip">0</span></button>
+      <button class="tab" data-tab="health">Health</button>
+      <button class="tab" data-tab="symbols">Symbols</button>
+      <button class="tab" data-tab="logs">Logs</button>
+      <button class="tab" data-tab="settings">Settings</button>
+      <div class="rail-foot">
+        <span>Version <span id="watcherVersion">—</span></span>
+        <span id="updateBanner"><span id="updateVersion"></span> is ready and installs when you quit</span>
+      </div>
+    </nav>
 
   <main>
     <!-- ══ LIVE ══ -->
     <section id="livePanel" class="panel active">
-      <div id="liveGroups"></div>
-      <div class="info-row">
-        <span class="info-pair"><span class="info-key">version</span><span id="watcherVersion">—</span></span>
-        <span class="info-pair"><span class="info-key">machine</span><span id="watcherMachine">—</span></span>
-        <span class="info-pair"><span class="info-key">id</span><span id="watcherIdInfo">—</span></span>
+      <div class="verdict">
+        <h1 id="verdictHead">Loading…</h1>
+        <p id="verdictSub"></p>
       </div>
+      <div class="cols" id="liveCols">
+        <span>Account</span><span>Status</span><span>Closed trades</span><span>Open trades</span><span>Balance</span><span></span>
+      </div>
+      <div id="liveGroups"></div>
+      <p class="foot-note">Times show how long ago each file last arrived. The bar empties as the file gets older; an empty bar means it is late.</p>
     </section>
 
     <!-- ══ ATTENTION ══ -->
     <section id="attentionPanel" class="panel">
-      <div class="hd">Needs you <s>held, not dropped</s></div>
+      <div class="verdict">
+        <h1 id="attentionHead">Nothing needs you</h1>
+        <p>Problems stay here until they are fixed or you dismiss them. Held files are kept, not dropped.</p>
+      </div>
       <div id="attentionOpen"></div>
-      <div class="hd" style="margin-top:6px;">Resolved <s>kept for the record</s></div>
+      <h2 class="hd">Resolved today</h2>
       <div id="attentionResolved"></div>
     </section>
 
     <!-- ══ HEALTH ══ -->
     <section id="healthPanel" class="panel">
+      <h1 class="page-title">Health</h1>
       <div class="card">
         <h3>Build</h3>
         <div class="tbl-wrap">
@@ -554,7 +365,7 @@
       </div>
 
       <div class="card">
-        <h3>Endpoints — rolling 24 hours</h3>
+        <h3>Web app endpoints, last 24 hours</h3>
         <div class="tbl-wrap">
           <table class="tbl">
             <thead>
@@ -578,9 +389,10 @@
 
     <!-- ══ SYMBOLS ══ -->
     <section id="symbolsPanel" class="panel">
+      <h1 class="page-title">Symbols</h1>
       <div class="card">
         <h3>Symbols seen since start</h3>
-        <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+        <div class="page-lede" style="margin:0 0 12px;">
           A symbol resolved by the built-in suffix list is a guess. It is usually right, and
           when it is wrong it fails quietly — the trade lands under a name the web app has no
           record of and never appears as a hedge candidate. Add an explicit rule for anything
@@ -598,7 +410,7 @@
 
       <div class="card">
         <h3>Broker symbol map</h3>
-        <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+        <div class="page-lede" style="margin:0 0 12px;">
           Edit this in the web app under Settings → Symbol Map; the watcher pulls it on startup
           and on each heartbeat.
         </div>
@@ -613,9 +425,10 @@
 
     <!-- ══ LOGS ══ -->
     <section id="logsPanel" class="panel">
+      <h1 class="page-title">Logs</h1>
       <div class="card">
         <div class="log-toolbar">
-          <h3 style="margin:0;">Recent logs</h3>
+          <h3 style="margin:0;">Recent</h3>
           <select class="log-filter" id="logLevelFilter">
             <option value="">All levels</option>
             <option value="debug">Debug</option>
@@ -635,6 +448,7 @@
 
     <!-- ══ SETTINGS ══ -->
     <section id="settingsPanel" class="panel">
+      <h1 class="page-title">Settings</h1>
       <form id="settingsForm" class="section-stack" autocomplete="off">
         <div class="card">
           <h3>This machine</h3>
@@ -711,6 +525,7 @@
       </form>
     </section>
   </main>
+  </div>
 
   <div class="toasts" id="toasts"></div>
 
@@ -765,7 +580,7 @@
       });
       window.watcherAPI.onUpdateDownloaded?.((info) => {
         document.getElementById('updateVersion').textContent = info?.version || '';
-        document.getElementById('updateBanner').style.display = 'block';
+        document.getElementById('updateBanner').style.display = 'inline';
       });
       window.watcherAPI.onShowSettings?.(() => switchTab('settings'));
     }
@@ -808,16 +623,8 @@
     function renderLive(health) {
       const host = document.getElementById('liveGroups');
       host.innerHTML = '';
-
-      if (!health || health.length === 0) {
-        const card = el('div', 'card');
-        card.appendChild(el('div', 'empty-state',
-          currentSettings.isWatching
-            ? 'No account files seen yet. The EAs write every 30–60 seconds; this fills in as they do.'
-            : 'Watcher stopped. Press Start to begin watching for account files.'));
-        host.appendChild(card);
-        return;
-      }
+      document.getElementById('liveCols').style.visibility = health && health.length ? '' : 'hidden';
+      if (!health || health.length === 0) return; // the verdict line says why
 
       // Grouped by the folder the files arrived in: one group per terminal.
       const byFolder = new Map();
@@ -828,41 +635,47 @@
       }
 
       for (const [folder, accounts] of byFolder) {
-        const grp = el('div', 'grp');
-        grp.style.marginBottom = '12px';
-
+        const grp = el('section', 'grp');
         const ghead = el('div', 'ghead');
         ghead.appendChild(el('span', 'gname', `${accounts.length} account${accounts.length === 1 ? '' : 's'}`));
         ghead.appendChild(el('span', 'gpath', folder));
+        if (accounts[0].folder) {
+          const btn = el('button', 'btn ghost sm', 'Open folder');
+          btn.addEventListener('click', () => window.watcherAPI.openFolder(folder));
+          ghead.appendChild(btn);
+        }
         grp.appendChild(ghead);
-
         for (const a of accounts) grp.appendChild(renderAccountRow(a));
         host.appendChild(grp);
       }
     }
 
+    const STATUS_WORD = { live: 'Feeding', stale: 'Late', down: 'Stopped', unmatched: 'Not linked', waiting: 'Waiting' };
+
     function renderAccountRow(a) {
       const row = el('div', `acct ${a.status}`);
-      row.appendChild(el('span', 'lamp'));
 
       const who = el('div', 'who');
-      const name = el('span', a.accountName ? 'n' : 'n unlinked', a.accountName || '— not linked —');
-      who.appendChild(name);
-      who.appendChild(el('span', 'num', a.accountNumber));
+      who.appendChild(el('span', 'lamp'));
+      const id = el('div', 'id');
+      const line = el('span', 'line');
+      line.appendChild(el('span', a.accountName ? 'n' : 'n unlinked', a.accountName || 'Not linked yet'));
+      if (a.accountType) line.appendChild(el('span', `tag ${a.accountType.toLowerCase()}`, a.accountType));
+      id.appendChild(line);
+      id.appendChild(el('span', 'num', a.accountNumber));
+      who.appendChild(id);
       row.appendChild(who);
 
-      const type = (a.accountType || '').toLowerCase();
-      row.appendChild(el('span', `tag ${type}`, a.accountType || '?'));
-
       const state = el('div', 'state');
-      state.appendChild(el('span', 'word', a.status));
-      state.appendChild(el('span', 'why', a.reason));
+      state.appendChild(el('div', 'word', STATUS_WORD[a.status] || a.status));
+      const why = el('div', 'why', a.reason);
+      why.title = a.detail ? `${a.reason}\n${a.detail}` : a.reason;
+      state.appendChild(why);
       row.appendChild(state);
 
       for (const kind of ['closed', 'open', 'state']) {
         const f = a.feeds.find(x => x.kind === kind);
         const cell = el('div', 'feed');
-        cell.appendChild(el('span', 'fk', kind === 'state' ? 'balance' : kind));
         const v = el('span', `fv ${ageClass(f)}`, formatAge(f.age));
         // The distinction that settles "is it the EA or the watcher": the file
         // arriving and the POST landing are different facts.
@@ -872,6 +685,13 @@
           v.textContent = formatAge(f.age) + '*';
         }
         cell.appendChild(v);
+        // Fuse: full when the file just landed, empty once it is overdue
+        // (STALE_FACTOR = 3 cadences, mirrored from accountHealth.ts).
+        const fuse = el('span', 'fuse');
+        const fill = document.createElement('i');
+        fill.style.width = f.overdueFactor === null ? '0%' : `${Math.max(0, Math.round((1 - f.overdueFactor / 3) * 100))}%`;
+        fuse.appendChild(fill);
+        cell.appendChild(fuse);
         row.appendChild(cell);
       }
 
@@ -879,10 +699,6 @@
       if (a.status === 'unmatched') {
         const btn = el('button', 'btn sm primary', 'Link');
         btn.addEventListener('click', () => relinkAccount(a.accountNumber));
-        go.appendChild(btn);
-      } else if (a.folder) {
-        const btn = el('button', 'btn sm ghost', 'Folder');
-        btn.addEventListener('click', () => window.watcherAPI.openFolder(a.folder));
         go.appendChild(btn);
       }
       row.appendChild(go);
@@ -917,27 +733,45 @@
       const pip = document.getElementById('attentionPip');
       pip.textContent = open.length;
       pip.classList.toggle('show', open.length > 0);
+      document.getElementById('attentionHead').textContent =
+        open.length === 0 ? 'Nothing needs you' : open.length === 1 ? '1 problem to fix' : `${open.length} problems to fix`;
 
       if (open.length === 0) {
-        openHost.appendChild(el('div', 'card'))
-          .appendChild(el('div', 'empty-state', 'Nothing needs you. Every account is linked and feeding.'));
+        openHost.appendChild(el('div', 'empty-state', 'Every account is linked and feeding. Problems show up here as soon as the watcher sees one.'));
       }
       for (const item of open) openHost.appendChild(renderAttentionCard(item, false));
 
       if (resolved.length === 0) {
-        doneHost.appendChild(el('div', 'card'))
-          .appendChild(el('div', 'empty-state', 'Nothing resolved yet today.'));
+        doneHost.appendChild(el('div', 'empty-state', 'Nothing resolved yet today.'));
       }
       for (const item of resolved) doneHost.appendChild(renderAttentionCard(item, true));
     }
 
+    function attentionWord(item) {
+      switch (item.kind) {
+        case 'unmatched-account': return 'Not linked';
+        case 'stale-feed': return item.severity === 'severe' ? 'Stopped' : 'Late';
+        case 'broker-time': return 'Clock';
+        case 'symbol-miss': return 'Symbol';
+        case 'truncated-file': return 'File';
+        case 'send-failed': return 'Sending';
+        default: return item.severity === 'severe' ? 'Urgent' : 'Check';
+      }
+    }
+
     function renderAttentionCard(item, done) {
       const card = el('div', `att ${item.severity}${done ? ' done' : ''}`);
-      card.style.marginBottom = '8px';
+      const at = done ? item.resolvedAt : item.at;
+      card.appendChild(el('span', 'sev', done
+        ? new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : attentionWord(item)));
 
       const txt = el('div', 'txt');
       txt.appendChild(el('span', 't', item.title));
-      txt.appendChild(el('span', 'd', item.detail));
+      if (!done) {
+        txt.appendChild(el('span', 'd', item.detail));
+        txt.appendChild(el('span', 'num', `Since ${new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`));
+      }
       card.appendChild(txt);
 
       if (done) return card;
@@ -945,15 +779,15 @@
       const acts = el('div', 'acts');
       for (const action of item.actions || []) {
         if (action === 'link') {
-          const b = el('button', 'btn sm primary', 'Link & replay');
+          const b = el('button', 'btn primary', 'Link and send held files');
           b.addEventListener('click', () => relinkAccount(item.accountNumber));
           acts.appendChild(b);
         } else if (action === 'open-folder' && item.folder) {
-          const b = el('button', 'btn sm', 'Open folder');
+          const b = el('button', 'btn', 'Open folder');
           b.addEventListener('click', () => window.watcherAPI.openFolder(item.folder));
           acts.appendChild(b);
         } else if (action === 'mute') {
-          const b = el('button', 'btn sm ghost', 'Mute 1h');
+          const b = el('button', 'btn ghost', 'Mute for an hour');
           b.addEventListener('click', async () => {
             await window.watcherAPI.muteAttention(item.id, 60 * 60 * 1000);
             toast('Muted for an hour', 'success');
@@ -961,7 +795,7 @@
           });
           acts.appendChild(b);
         } else if (action === 'ignore' || action === 'view' || action === 'retry') {
-          const b = el('button', 'btn sm ghost', 'Dismiss');
+          const b = el('button', 'btn ghost', 'Dismiss');
           b.addEventListener('click', async () => {
             await window.watcherAPI.resolveAttention(item.id);
             await refreshAll();
@@ -1046,7 +880,7 @@
       const host = document.getElementById('queueBody');
       host.innerHTML = '';
       if (!queue || queue.length === 0) {
-        host.appendChild(el('div', 'empty-state', 'Queue is empty — every file seen has been processed.'));
+        host.appendChild(el('div', 'empty-state', 'The queue is empty. Every file seen has been sent.'));
         return;
       }
       const list = el('div', 'folder-list');
@@ -1180,7 +1014,7 @@
         buildInfo = build;
         currentSettings.isWatching = stats.isRunning;
 
-        renderStrip(stats, health, queue);
+        renderVerdict(stats, health, queue, endpoints);
         renderLive(health);
         renderAttention(attention);
         renderEndpoints(endpoints);
@@ -1189,47 +1023,57 @@
         renderSymbolsSeen(symbols);
         renderStatus();
 
-        document.getElementById('machineLabel').textContent = build.machine || '—';
+        document.getElementById('machineLabel').textContent = build.machine ? `on ${build.machine}` : '';
         document.getElementById('watcherVersion').textContent = build.running || '—';
-        document.getElementById('watcherMachine').textContent = build.machine || '—';
-        document.getElementById('watcherIdInfo').textContent = build.watcherId || '—';
       } catch (e) {
         console.error('refreshAll error', e);
       }
     }
 
-    function renderStrip(stats, health, queue) {
-      const feeding = health.filter(a => a.status === 'live').length;
+    /** The one-line answer to "is everything feeding?" at the top of Live. */
+    function renderVerdict(stats, health, queue, endpoints) {
       const total = health.length;
-      const bad = health.filter(a => a.status === 'down' || a.status === 'unmatched').length;
-      const stale = health.filter(a => a.status === 'stale').length;
+      const feeding = health.filter(a => a.status === 'live').length;
+      const needs = health.filter(a => a.status === 'stale' || a.status === 'down' || a.status === 'unmatched').length;
+      const lastOk = Math.max(0, ...endpoints.map(e => e.lastOkAt || 0));
+      const q = (queue || []).length;
 
-      const watcher = document.getElementById('stripWatcher');
-      watcher.textContent = stats.isRunning ? 'Running' : 'Stopped';
-      watcher.className = 'v ' + (stats.isRunning ? 'ok' : 'bad');
+      const parts = [];
+      parts.push(q === 0 ? 'The queue is empty' : `${q} file${q === 1 ? '' : 's'} waiting in the queue`);
+      if (lastOk) parts.push(`the web app accepted a post ${formatAge(Date.now() - lastOk)} ago`);
+      let tail = parts.join(', and ') + '.';
+      if (stats.errors > 0) tail += ` ${stats.errors} error${stats.errors === 1 ? '' : 's'} since start; see Logs.`;
 
-      const feed = document.getElementById('stripFeeding');
-      feed.textContent = `${feeding} / ${total}`;
-      feed.className = 'v ' + (bad > 0 ? 'bad' : stale > 0 ? 'wrn' : total > 0 ? 'ok' : '');
-
-      document.getElementById('stripQueue').textContent = (queue || []).length;
-
-      const errs = document.getElementById('stripErrors');
-      const extra = [];
-      if (stats.truncatedFiles > 0) extra.push(`${stats.truncatedFiles} truncated`);
-      if (stats.brokerTimeRejections > 0) extra.push(`${stats.brokerTimeRejections} time-rejected`);
-      errs.textContent = String(stats.errors ?? 0);
-      errs.className = 'v ' + (stats.errors > 0 ? 'bad' : '');
-      errs.title = extra.join(' · ');
+      let head, sub;
+      if (!stats.isRunning) {
+        head = 'The watcher is stopped';
+        sub = 'Nothing is being sent to the web app. Press Start to resume.';
+      } else if (total === 0) {
+        head = 'Waiting for the first files';
+        sub = 'The EAs write every 30 to 60 seconds; accounts appear here as they do.';
+      } else if (needs > 0) {
+        head = `${needs} account${needs === 1 ? ' needs' : 's need'} you`;
+        sub = `${feeding} of ${total} are feeding. ${tail.charAt(0).toUpperCase()}${tail.slice(1)}`;
+      } else if (feeding === total) {
+        head = total === 1 ? 'The account is feeding' : `All ${total} accounts are feeding`;
+        sub = tail.charAt(0).toUpperCase() + tail.slice(1);
+      } else {
+        head = `${feeding} of ${total} accounts feeding`;
+        sub = `The rest are waiting for their first file. ${tail.charAt(0).toUpperCase()}${tail.slice(1)}`;
+      }
+      document.getElementById('verdictHead').textContent = head;
+      document.getElementById('verdictSub').textContent = sub;
     }
 
     function renderStatus() {
       const isRunning = !!currentSettings.isWatching;
-      const pill = document.getElementById('statusPill');
-      pill.classList.toggle('running', isRunning);
-      document.getElementById('statusText').textContent = isRunning ? 'Running' : 'Stopped';
-      document.getElementById('startBtn').disabled = isRunning;
-      document.getElementById('stopBtn').disabled = !isRunning;
+      const folders = (currentSettings.watchFolders || []).length;
+      document.getElementById('statusPill').classList.toggle('running', isRunning);
+      document.getElementById('statusText').textContent = isRunning
+        ? `Watching ${folders} folder${folders === 1 ? '' : 's'}`
+        : 'Stopped';
+      document.getElementById('startBtn').hidden = isRunning;
+      document.getElementById('stopBtn').hidden = !isRunning;
     }
 
     // ── Watcher control ────────────────────────────────────────────────────
