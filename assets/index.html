@@ -49,53 +49,53 @@
   body { display: flex; flex-direction: column; min-height: 100vh; }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-  /* ── Top bar ── */
+  /* ── Top bar: brand, sections, run control in one slim row ── */
   .topbar {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px;
-    padding: 12px 24px;
-    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px;
+    padding: 8px 20px;
+    background: #24262B;
+    border-bottom: 1px solid var(--rule);
   }
-  .brand { display: flex; align-items: center; gap: 11px; flex: 1 1 auto; }
-  .brand .name { font-family: var(--cond); font-size: 18px; font-weight: 600; letter-spacing: 0.01em; }
-  .brand .machine { color: var(--text-muted); font-size: 14px; }
-  .run { display: flex; align-items: center; gap: 10px; }
-  .status-pill { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-subtle); margin-right: 4px; }
-  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-subtle); }
-  .status-pill.running { color: var(--success); }
-  .status-pill.running .status-dot { background: var(--success); }
-
-  /* ── Shell: rail + content ── */
-  .shell { display: flex; flex: 1 1 auto; min-height: 0; }
-  .rail {
-    flex: 0 0 196px;
-    display: flex; flex-direction: column; gap: 2px;
-    padding: 18px 14px;
-    border-right: 1px solid var(--border);
-  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .name { font-family: var(--cond); font-size: 17px; font-weight: 700; }
+  .brand .machine { color: var(--text-subtle); font-size: 13px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 2px; flex: 1 1 auto; }
   .tab {
-    display: flex; align-items: center; justify-content: space-between;
-    min-height: 38px; padding: 0 12px;
+    display: inline-flex; align-items: center; gap: 7px;
+    min-height: 34px; padding: 0 12px;
     background: transparent; border: none; border-radius: var(--radius);
-    color: var(--text-muted); font: inherit; font-size: 15px; text-align: left;
+    color: var(--text-muted); font: inherit; font-size: 14px; font-weight: 500;
     cursor: pointer;
   }
   .tab:hover { color: var(--text); background: var(--surface); }
-  .tab.active { color: var(--text); background: var(--surface); box-shadow: inset 3px 0 0 var(--gold); }
+  .tab.active, .tab.active:hover { color: var(--ink); background: var(--gold); }
   .tab .pip {
-    display: none; min-width: 22px; height: 22px; padding: 0 6px;
-    border-radius: 11px; background: var(--danger); color: var(--ink);
-    font-size: 13px; font-weight: 600; align-items: center; justify-content: center;
+    display: none; min-width: 20px; height: 20px; padding: 0 5px;
+    border-radius: 10px; background: var(--danger); color: var(--ink);
+    font-size: 12px; font-weight: 700; align-items: center; justify-content: center;
   }
   .tab .pip.show { display: inline-flex; }
-  .rail-foot { margin-top: auto; padding: 20px 12px 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-subtle); }
-  #updateBanner { display: none; color: var(--gold); }
+  .run { display: flex; align-items: center; gap: 10px; }
+  .status-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-subtle); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-subtle); }
+  .status-pill.running { color: var(--success); }
+  .status-pill.running .status-dot { background: var(--success); }
+  #updateBanner { display: none; font-size: 13px; color: var(--gold); }
 
-  main { flex: 1 1 auto; min-width: 0; padding: 30px 36px 40px; overflow-y: auto; }
-  .panel { display: none; flex-direction: column; gap: 16px; max-width: 1060px; }
+  .shell { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  main { flex: 1 1 auto; min-width: 0; padding: 18px 20px 28px; overflow-y: auto; }
+  .panel { display: none; flex-direction: column; gap: 14px; }
   .panel.active { display: flex; }
+  #healthPanel, #symbolsPanel, #logsPanel, #settingsPanel, #attentionPanel { max-width: 1060px; }
 
-  .verdict h1 { font-family: var(--cond); font-size: 40px; line-height: 1.05; font-weight: 600; letter-spacing: -0.01em; }
-  .verdict p { margin-top: 8px; max-width: 64ch; font-size: 15px; color: var(--text-muted); }
+  .verdict { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
+  .verdict .say { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-width: 0; }
+  .verdict h1 { font-family: var(--cond); font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; }
+  .verdict p { font-size: 14px; color: var(--text-muted); max-width: 70ch; }
+  .tally { display: flex; gap: 18px; font-size: 14px; color: var(--text-muted); }
+  .tally span { display: inline-flex; align-items: center; gap: 7px; }
+  .tally i { width: 10px; height: 10px; border-radius: 2px; }
+  .tally b { font-family: var(--cond); font-size: 17px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
   .page-title { font-family: var(--cond); font-size: 30px; font-weight: 600; line-height: 1.1; }
   .page-lede { color: var(--text-muted); font-size: 14px; max-width: 64ch; margin-top: -8px; }
 
@@ -123,59 +123,45 @@
   .btn.sm { min-height: 32px; font-size: 13px; padding: 0 12px; }
   .btn[hidden] { display: none; }
 
-  /* ── Live ── */
-  .cols, .acct {
-    display: grid;
-    grid-template-columns: minmax(200px, 1.3fr) minmax(180px, 1.5fr) repeat(3, 88px) 104px;
-    column-gap: 18px; align-items: center;
+  /* ── Live: one tile per account. Healthy tiles stay quiet; a problem
+     tile turns into a solid block of its colour so it reads across a desk. ── */
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 10px; }
+  .tile {
+    display: flex; flex-direction: column; gap: 8px;
+    min-height: 148px; padding: 12px 14px;
+    border-radius: 8px;
+    background: #2B2E34; border: 1px solid var(--rule); color: var(--text);
+    --t-muted: var(--text-subtle); --t-word: var(--success); --t-track: var(--border); --t-fill: var(--success);
   }
-  .cols { margin-top: 18px; padding-bottom: 6px; font-size: 13px; color: var(--text-subtle); }
-  .grp .ghead {
-    display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px;
-    padding: 16px 0 8px; border-top: 1px solid var(--border-strong);
-  }
-  .ghead .gname { font-family: var(--cond); font-size: 18px; font-weight: 600; }
-  .ghead .gcount { font-size: 14px; color: var(--text-muted); }
-  .ghead .gpath {
-    flex: 1 1 200px; min-width: 0;
-    font-family: var(--mono); font-size: 12px; color: var(--text-subtle);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .acct { padding: 12px 0; border-top: 1px solid var(--rule); }
-  .acct.stale { background: rgba(229,165,75,0.05); }
-  .acct.down, .acct.unmatched { background: rgba(240,122,110,0.06); }
-
-  .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .who .lamp { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--text-subtle); }
-  .acct.live .lamp { background: var(--success); }
-  .acct.stale .lamp { background: var(--warning); }
-  .acct.down .lamp, .acct.unmatched .lamp { background: var(--danger); }
-  .who .id { display: flex; flex-direction: column; min-width: 0; }
-  .who .line { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-  .who .n { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .who .n.unlinked { color: var(--text-muted); font-style: italic; font-weight: 500; }
-  .who .num { font-size: 13px; color: var(--text-subtle); font-variant-numeric: tabular-nums; }
-  .tag { font-size: 12px; font-weight: 500; color: var(--text-subtle); }
-  .tag.prop { color: var(--prop); }
-  .tag.broker { color: var(--broker); }
-
-  .state { min-width: 0; }
-  .state .word { font-size: 14px; font-weight: 600; color: var(--text-subtle); }
-  .acct.live .word { color: var(--success); }
-  .acct.stale .word { color: var(--warning); }
-  .acct.down .word, .acct.unmatched .word { color: var(--danger); }
-  .state .why { font-size: 13px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-  .feed { display: flex; flex-direction: column; gap: 6px; }
-  .feed .fv { font-family: var(--cond); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .feed .fv.ok { color: var(--text); }
-  .feed .fv.warn { color: var(--warning); }
-  .feed .fv.bad { color: var(--danger); }
-  .feed .fv.none { color: var(--text-subtle); }
-  .fuse { display: block; height: 3px; border-radius: 2px; background: var(--border); overflow: hidden; }
-  .fuse i { display: block; height: 100%; background: var(--success); }
-  .acct .go { justify-self: end; }
-  .foot-note { font-size: 13px; color: var(--text-subtle); max-width: 70ch; margin-top: 6px; }
+  .tile.stale { background: var(--warning); border-color: var(--warning); color: var(--ink); --t-muted: #4A3A1E; }
+  .tile.down, .tile.unmatched { background: var(--danger); border-color: var(--danger); color: var(--ink); --t-muted: #4D2723; }
+  .tile.stale, .tile.down, .tile.unmatched { --t-word: var(--ink); --t-track: rgba(30,31,34,0.22); --t-fill: var(--ink); }
+  .tile.waiting { background: transparent; border: 1px dashed var(--border-strong); color: var(--text-muted); --t-word: var(--text-subtle); --t-fill: var(--border); }
+  .tile .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .tile .who { min-width: 0; }
+  .tile .n { font-family: var(--cond); font-size: 19px; line-height: 1.15; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .n.unlinked { font-style: italic; }
+  .tile .num { font-size: 13px; color: var(--t-muted); font-variant-numeric: tabular-nums; }
+  .tile .tag { margin-left: 8px; font-weight: 600; color: var(--t-muted); }
+  .tile.live .tag.prop { color: var(--prop); }
+  .tile.live .tag.broker { color: var(--broker); }
+  .tile .word { flex: none; font-size: 13px; font-weight: 700; color: var(--t-word); }
+  .tile .why { font-size: 13px; line-height: 1.3; color: var(--t-muted); }
+  .tile.stale .why, .tile.down .why, .tile.unmatched .why { color: inherit; font-weight: 500; }
+  .tile .fix { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tile .fix .btn { min-height: 30px; padding: 0 12px; font-size: 13px; font-weight: 600; flex: none; background: var(--ink); border-color: var(--ink); }
+  .tile.stale .fix .btn { color: var(--warning); }
+  .tile.down .fix .btn, .tile.unmatched .fix .btn { color: var(--danger); }
+  .tile .feeds { margin-top: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .feed { display: flex; flex-direction: column; gap: 3px; }
+  .feed .fk { font-size: 12px; color: var(--t-muted); }
+  .feed .fv { font-family: var(--cond); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tile .feed .fv.ok, .tile .feed .fv.warn, .tile .feed .fv.bad { color: inherit; } /* beat the global colour utilities */
+  .tile.live .feed .fv.warn { color: var(--warning); }
+  .tile.live .feed .fv.bad { color: var(--danger); }
+  .feed .fv.none { opacity: 0.6; }
+  .fuse { display: block; height: 3px; border-radius: 2px; background: var(--t-track); overflow: hidden; }
+  .fuse i { display: block; height: 100%; background: var(--t-fill); }
 
   /* ── Needs you ── */
   .att {
@@ -284,27 +270,29 @@
   .toast.success::before { background: var(--success); }
   .toast.error::before { background: var(--danger); }
 
-  @media (max-width: 980px) {
-    .cols { display: none; }
-    .acct { grid-template-columns: repeat(3, 88px) 1fr; row-gap: 8px; }
-    .acct .who, .acct .state { grid-column: 1 / -1; }
-  }
   @media (max-width: 720px) {
-    .shell { flex-direction: column; }
-    .rail { flex: none; flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid var(--border); padding: 8px 14px; }
-    .rail-foot { display: none; }
-    main { padding: 22px 18px 32px; }
+    .topbar { padding: 8px 14px; }
+    main { padding: 16px 14px 28px; }
   }
 </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M5.5 2h11l4 12h-19z" fill="none" stroke="#D4AF5A" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <svg width="20" height="14" viewBox="0 0 22 16" aria-hidden="true"><path d="M5.5 2h11l4 12h-19z" fill="#D4AF5A" stroke="#D4AF5A" stroke-width="1.6" stroke-linejoin="round"/></svg>
       <span class="name">Trade Watcher</span>
       <span class="machine" id="machineLabel"></span>
     </div>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab active" data-tab="live">Live</button>
+      <button class="tab" data-tab="attention">Needs you <span class="pip" id="attentionPip">0</span></button>
+      <button class="tab" data-tab="health">Health</button>
+      <button class="tab" data-tab="symbols">Symbols</button>
+      <button class="tab" data-tab="logs">Logs</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </nav>
     <div class="run">
+      <span id="updateBanner">Version <span id="updateVersion"></span> installs when you quit</span>
       <span id="statusPill" class="status-pill">
         <span class="status-dot"></span>
         <span id="statusText">Stopped</span>
@@ -316,38 +304,26 @@
   </header>
 
   <div class="shell">
-    <nav class="rail" aria-label="Sections">
-      <button class="tab active" data-tab="live">Live</button>
-      <button class="tab" data-tab="attention">Needs you <span class="pip" id="attentionPip">0</span></button>
-      <button class="tab" data-tab="health">Health</button>
-      <button class="tab" data-tab="symbols">Symbols</button>
-      <button class="tab" data-tab="logs">Logs</button>
-      <button class="tab" data-tab="settings">Settings</button>
-      <div class="rail-foot">
-        <span>Version <span id="watcherVersion">—</span></span>
-        <span id="updateBanner"><span id="updateVersion"></span> is ready and installs when you quit</span>
-      </div>
-    </nav>
-
   <main>
     <!-- ══ LIVE ══ -->
     <section id="livePanel" class="panel active">
       <div class="verdict">
-        <h1 id="verdictHead">Loading…</h1>
-        <p id="verdictSub"></p>
+        <div class="say">
+          <h1 id="verdictHead">Loading…</h1>
+          <p id="verdictSub"></p>
+        </div>
+        <div class="tally" id="tally"></div>
       </div>
-      <div class="cols" id="liveCols">
-        <span>Account</span><span>Status</span><span>Closed trades</span><span>Open trades</span><span>Balance</span><span></span>
-      </div>
-      <div id="liveGroups"></div>
-      <p class="foot-note">Times show how long ago each file last arrived. The bar empties as the file gets older; an empty bar means it is late.</p>
+      <div class="wall" id="liveWall"></div>
     </section>
 
     <!-- ══ ATTENTION ══ -->
     <section id="attentionPanel" class="panel">
       <div class="verdict">
-        <h1 id="attentionHead">Nothing needs you</h1>
-        <p>Problems stay here until they are fixed or you dismiss them. Held files are kept, not dropped.</p>
+        <div class="say">
+          <h1 id="attentionHead">Nothing needs you</h1>
+          <p>Problems stay here until they are fixed or you dismiss them. Held files are kept, not dropped.</p>
+        </div>
       </div>
       <div id="attentionOpen"></div>
       <h2 class="hd">Resolved today</h2>
@@ -620,62 +596,54 @@
 
     // ── Live ───────────────────────────────────────────────────────────────
 
+    const STATUS_WORD = { live: 'Feeding', stale: 'Late', down: 'Stopped', unmatched: 'Not linked', waiting: 'Waiting' };
+    // Worst first, so problems sit top-left where the eye lands.
+    const STATUS_RANK = { down: 0, unmatched: 1, stale: 2, live: 3, waiting: 4 };
+
     function renderLive(health) {
-      const host = document.getElementById('liveGroups');
+      const host = document.getElementById('liveWall');
       host.innerHTML = '';
-      document.getElementById('liveCols').style.visibility = health && health.length ? '' : 'hidden';
-      if (!health || health.length === 0) return; // the verdict line says why
-
-      // Grouped by the folder the files arrived in: one group per terminal.
-      const byFolder = new Map();
-      for (const a of health) {
-        const key = a.folder || 'Unknown folder';
-        if (!byFolder.has(key)) byFolder.set(key, []);
-        byFolder.get(key).push(a);
-      }
-
-      for (const [folder, accounts] of byFolder) {
-        const grp = el('section', 'grp');
-        const ghead = el('div', 'ghead');
-        ghead.appendChild(el('span', 'gname', `${accounts.length} account${accounts.length === 1 ? '' : 's'}`));
-        ghead.appendChild(el('span', 'gpath', folder));
-        if (accounts[0].folder) {
-          const btn = el('button', 'btn ghost sm', 'Open folder');
-          btn.addEventListener('click', () => window.watcherAPI.openFolder(folder));
-          ghead.appendChild(btn);
-        }
-        grp.appendChild(ghead);
-        for (const a of accounts) grp.appendChild(renderAccountRow(a));
-        host.appendChild(grp);
-      }
+      const sorted = [...(health || [])].sort((a, b) =>
+        (STATUS_RANK[a.status] ?? 9) - (STATUS_RANK[b.status] ?? 9) ||
+        String(a.accountName || a.accountNumber).localeCompare(String(b.accountName || b.accountNumber)));
+      for (const a of sorted) host.appendChild(renderAccountTile(a));
     }
 
-    const STATUS_WORD = { live: 'Feeding', stale: 'Late', down: 'Stopped', unmatched: 'Not linked', waiting: 'Waiting' };
+    function renderAccountTile(a) {
+      const tile = el('article', `tile ${a.status}`);
+      tile.title = [a.folder, a.detail].filter(Boolean).join('\n');
 
-    function renderAccountRow(a) {
-      const row = el('div', `acct ${a.status}`);
-
+      const top = el('div', 'top');
       const who = el('div', 'who');
-      who.appendChild(el('span', 'lamp'));
-      const id = el('div', 'id');
-      const line = el('span', 'line');
-      line.appendChild(el('span', a.accountName ? 'n' : 'n unlinked', a.accountName || 'Not linked yet'));
-      if (a.accountType) line.appendChild(el('span', `tag ${a.accountType.toLowerCase()}`, a.accountType));
-      id.appendChild(line);
-      id.appendChild(el('span', 'num', a.accountNumber));
-      who.appendChild(id);
-      row.appendChild(who);
+      who.appendChild(el('div', a.accountName ? 'n' : 'n unlinked', a.accountName || 'Not linked yet'));
+      const num = el('div', 'num', a.accountNumber);
+      if (a.accountType) num.appendChild(el('span', `tag ${a.accountType.toLowerCase()}`, a.accountType));
+      who.appendChild(num);
+      top.appendChild(who);
+      top.appendChild(el('span', 'word', STATUS_WORD[a.status] || a.status));
+      tile.appendChild(top);
 
-      const state = el('div', 'state');
-      state.appendChild(el('div', 'word', STATUS_WORD[a.status] || a.status));
-      const why = el('div', 'why', a.reason);
-      why.title = a.detail ? `${a.reason}\n${a.detail}` : a.reason;
-      state.appendChild(why);
-      row.appendChild(state);
+      const problem = a.status === 'stale' || a.status === 'down' || a.status === 'unmatched';
+      if (problem || a.status === 'waiting') {
+        const fix = el('div', 'fix');
+        fix.appendChild(el('span', 'why', a.reason));
+        if (a.status === 'unmatched') {
+          const btn = el('button', 'btn', 'Link');
+          btn.addEventListener('click', () => relinkAccount(a.accountNumber));
+          fix.appendChild(btn);
+        } else if (problem && a.folder) {
+          const btn = el('button', 'btn', 'Open folder');
+          btn.addEventListener('click', () => window.watcherAPI.openFolder(a.folder));
+          fix.appendChild(btn);
+        }
+        tile.appendChild(fix);
+      }
 
-      for (const kind of ['closed', 'open', 'state']) {
+      const feeds = el('div', 'feeds');
+      for (const [kind, label] of [['closed', 'Closed'], ['open', 'Open'], ['state', 'Balance']]) {
         const f = a.feeds.find(x => x.kind === kind);
         const cell = el('div', 'feed');
+        cell.appendChild(el('span', 'fk', label));
         const v = el('span', `fv ${ageClass(f)}`, formatAge(f.age));
         // The distinction that settles "is it the EA or the watcher": the file
         // arriving and the POST landing are different facts.
@@ -692,17 +660,10 @@
         fill.style.width = f.overdueFactor === null ? '0%' : `${Math.max(0, Math.round((1 - f.overdueFactor / 3) * 100))}%`;
         fuse.appendChild(fill);
         cell.appendChild(fuse);
-        row.appendChild(cell);
+        feeds.appendChild(cell);
       }
-
-      const go = el('div', 'go');
-      if (a.status === 'unmatched') {
-        const btn = el('button', 'btn sm primary', 'Link');
-        btn.addEventListener('click', () => relinkAccount(a.accountNumber));
-        go.appendChild(btn);
-      }
-      row.appendChild(go);
-      return row;
+      tile.appendChild(feeds);
+      return tile;
     }
 
     async function relinkAccount(accountNumber) {
@@ -1023,8 +984,7 @@
         renderSymbolsSeen(symbols);
         renderStatus();
 
-        document.getElementById('machineLabel').textContent = build.machine ? `on ${build.machine}` : '';
-        document.getElementById('watcherVersion').textContent = build.running || '—';
+        document.getElementById('machineLabel').textContent = build.machine || '';
       } catch (e) {
         console.error('refreshAll error', e);
       }
@@ -1033,36 +993,37 @@
     /** The one-line answer to "is everything feeding?" at the top of Live. */
     function renderVerdict(stats, health, queue, endpoints) {
       const total = health.length;
-      const feeding = health.filter(a => a.status === 'live').length;
-      const needs = health.filter(a => a.status === 'stale' || a.status === 'down' || a.status === 'unmatched').length;
+      const count = (...st) => health.filter(a => st.includes(a.status)).length;
+      const feeding = count('live'), late = count('stale'), bad = count('down', 'unmatched');
+      const needs = late + bad;
       const lastOk = Math.max(0, ...endpoints.map(e => e.lastOkAt || 0));
       const q = (queue || []).length;
 
-      const parts = [];
-      parts.push(q === 0 ? 'The queue is empty' : `${q} file${q === 1 ? '' : 's'} waiting in the queue`);
-      if (lastOk) parts.push(`the web app accepted a post ${formatAge(Date.now() - lastOk)} ago`);
-      let tail = parts.join(', and ') + '.';
-      if (stats.errors > 0) tail += ` ${stats.errors} error${stats.errors === 1 ? '' : 's'} since start; see Logs.`;
+      let tail = q === 0 ? 'Queue empty.' : `${q} file${q === 1 ? '' : 's'} queued.`;
+      if (lastOk) tail += ` Last post accepted ${formatAge(Date.now() - lastOk)} ago.`;
+      if (stats.errors > 0) tail += ` ${stats.errors} error${stats.errors === 1 ? '' : 's'} since start.`;
 
-      let head, sub;
-      if (!stats.isRunning) {
-        head = 'The watcher is stopped';
-        sub = 'Nothing is being sent to the web app. Press Start to resume.';
-      } else if (total === 0) {
-        head = 'Waiting for the first files';
-        sub = 'The EAs write every 30 to 60 seconds; accounts appear here as they do.';
-      } else if (needs > 0) {
-        head = `${needs} account${needs === 1 ? ' needs' : 's need'} you`;
-        sub = `${feeding} of ${total} are feeding. ${tail.charAt(0).toUpperCase()}${tail.slice(1)}`;
-      } else if (feeding === total) {
-        head = total === 1 ? 'The account is feeding' : `All ${total} accounts are feeding`;
-        sub = tail.charAt(0).toUpperCase() + tail.slice(1);
-      } else {
-        head = `${feeding} of ${total} accounts feeding`;
-        sub = `The rest are waiting for their first file. ${tail.charAt(0).toUpperCase()}${tail.slice(1)}`;
-      }
+      let head, sub = tail;
+      if (!stats.isRunning) { head = 'Watcher stopped'; sub = 'Nothing is being sent. Press Start to resume.'; }
+      else if (total === 0) { head = 'Waiting for the first files'; sub = 'The EAs write every 30 to 60 seconds.'; }
+      else if (needs > 0) head = `${needs} account${needs === 1 ? ' needs' : 's need'} you`;
+      else if (feeding === total) head = total === 1 ? 'The account is feeding' : `All ${total} accounts feeding`;
+      else head = `${feeding} of ${total} accounts feeding`;
       document.getElementById('verdictHead').textContent = head;
       document.getElementById('verdictSub').textContent = sub;
+
+      const tally = document.getElementById('tally');
+      tally.innerHTML = '';
+      if (!stats.isRunning || total === 0) return;
+      for (const [n, label, color] of [[feeding, 'feeding', 'var(--success)'], [late, 'late', 'var(--warning)'], [bad, 'stopped or unlinked', 'var(--danger)']]) {
+        const span = document.createElement('span');
+        const sw = document.createElement('i');
+        sw.style.background = color;
+        span.appendChild(sw);
+        span.appendChild(el('b', '', String(n)));
+        span.appendChild(document.createTextNode(label));
+        tally.appendChild(span);
+      }
     }
 
     function renderStatus() {
