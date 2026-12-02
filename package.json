@@ -1,6 +1,6 @@
 {
   "name": "propfirm-trade-watcher",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "description": "Automated file watcher for PropFirm trade imports",
   "main": "dist/main.js",
   "scripts": {
