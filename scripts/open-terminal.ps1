@@ -5,6 +5,8 @@
 # Logged in also shows as bases\<server>\symbols\selected-<login>.dat written after the start: MT5
 # saves the Market Watch list within a second of authorizing (seen on Ahmed PC, 2026-11-30). The
 # journal is still read, for a refused login.
+# MT4 can hold its journal back for hours, so every open looked unconfirmed after 75s. It rewrites
+# history\<server>\symbols.raw a second or two after authorizing (seen on two PCs, 2026-12-24).
 #
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File open-terminal.ps1
 #          -Path <exe> -Login <digits> -OutFile <path> [-DryRun]
@@ -38,9 +40,9 @@ function Login-Outcome($lines, $login) {
   $out
 }
 
-# True when this login's Market Watch list was saved after $since: it is written right after authorizing.
+# True when the symbol list this terminal saves right after authorizing was written after $since.
 function Symbols-Since($dataDir, $login, $since) {
-  @(Get-ChildItem (Join-Path $dataDir "bases\*\symbols\selected-$login.dat") -ErrorAction SilentlyContinue |
+  @(Get-ChildItem (Join-Path $dataDir "bases\*\symbols\selected-$login.dat"), (Join-Path $dataDir 'history\*\symbols.raw') -ErrorAction SilentlyContinue |
     Where-Object { $_.LastWriteTime -gt $since }).Count -gt 0
 }
 
